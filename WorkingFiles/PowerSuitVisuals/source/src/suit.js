@@ -269,6 +269,7 @@ const MODULES=[
   K.at(null,[0,PI/2,0],()=>{
     plate(K,LAME,symU([[0,-0.176],[0.034,-0.176],[0.066,-0.154],[0.088,-0.106],[0.084,-0.040],[0.060,-0.022],[0,-0.022]],0.006),{t:0.014,off:0.002,c:0.004,mat:MAT.orange});
     webbing(K,LAME,rect(-0.205,-0.122,0.205,-0.098),-0.008);
+    for(const s of [1,-1])K.on(LAME,s*0.074,-0.110,-0.002,()=>box(K,0.014,0.022,0.014,0.002,MAT.gun));
     for(const s of [1,-1]){K.on(LAME,s*0.074,-0.110,0.015,()=>box(K,0.020,0.034,0.008,0.002,MAT.gun,[0,0,0.002]));}
     K.on(LAME,0,-0.150,0.016,()=>bolt(K,0));
   });
@@ -293,7 +294,8 @@ const MODULES=[
   for(const s of [1,-1]){
     plate(K,HIPS,ch([[s*(side-0.050),0.986],[s*(side+0.050),0.986],[s*(side+0.058),1.010],[s*(side+0.040),1.058],[s*(side-0.040),1.058],[s*(side-0.058),1.010]],0.006),{t:0.014,off:0.004,c:0.004,mat:MAT.gun});
     plate(K,HIPS,ch([[s*(side-0.034),1.018],[s*(side+0.034),1.018],[s*(side+0.026),1.048],[s*(side-0.026),1.048]],0.004),{t:0.006,off:0.017,c:0.002,mat:MAT.orange,bot:false});
-    // drop link to the hip axis (0.94 m)
+    // spacer, then the drop link to the hip axis (0.94 m)
+    box(K,0.034,0.028,0.044,0.003,MAT.gun,[s*0.190,1.010,0]);
     K.at([s*0.2085,0,0],[0,PI/2,0],()=>prism(K,ch([[-0.026,1.012],[0.026,1.012],[0.021,0.935],[0.012,0.916],[-0.012,0.916],[-0.021,0.935]],0.004),0.013,0.003,MAT.gun));
     disc(K,0.020,0.022,MAT.bolt,[s*0.2125,0.94,0],AX,24,0.002);
   }
@@ -317,10 +319,10 @@ const MODULES=[
     for(let i=0;i<3;i++)plate(K,THIGH,rect(-0.150,-0.196+i*0.016,-0.112,-0.189+i*0.016,0.002),{t:0.0008,off:0.0338,c:0.0002,mat:MAT.dark,bot:false,wear:0});
     for(const q of [[-0.042,-0.336],[-0.042,-0.100],[-0.182,-0.152],[-0.160,-0.274],[0.042,-0.106],[0.042,-0.292],[0.106,-0.150],[0.106,-0.244]])K.on(THIGH,q[0],q[1],q[0]<0?(q[1]<-0.24?0.026:0.030):0.024,()=>bolt(K,0));
     for(const v of [-0.316,-0.206])K.on(THIGH,0,v,0.010,()=>bolt(K,0,0.0062));
-    const L=THIGH.L;for(const v of [-0.134,-0.276]){webbing(K,THIGH,rect(0.110,v-0.014,L-0.002,v+0.014),-0.008);webbing(K,THIGH,rect(-L+0.002,v-0.014,-0.186,v+0.014),-0.008);K.on(THIGH,0.148,v,-0.004,()=>buckle(K,0.026));}
+    const L=THIGH.L;for(const v of [-0.134,-0.276]){webbing(K,THIGH,rect(0.092,v-0.014,L-0.0002,v+0.014),-0.008);webbing(K,THIGH,rect(-L+0.0002,v-0.014,-0.164,v+0.014),-0.008);for(const u of [0.098,-0.170])K.on(THIGH,u,v,0,()=>box(K,0.014,0.024,0.018,0.002,MAT.gun));K.on(THIGH,0.148,v,-0.004,()=>buckle(K,0.026));}
   });
   // hip pivot (outboard of the belt link) and knee clevis on the knee axis
-  K.at([0.1155,0,0],null,()=>hub(K,0.040,0.014));
+  K.at([0.1155,0,0],null,()=>hub(K,0.040,0.014));disc(K,0.030,0.010,MAT.gun,[0.1120,0,0],AX,24,0.002);
   hexa(K,[[0.0845,-0.452,-0.017],[0.0935,-0.452,-0.017],[0.0845,-0.372,-0.020],[0.0935,-0.372,-0.020],[0.0845,-0.452,0.017],[0.0935,-0.452,0.017],[0.0845,-0.372,0.020],[0.0935,-0.372,0.020]],0.002,MAT.gun);
   disc(K,0.027,0.009,MAT.gun,[0.089,-0.44,0],AX,28,0.002);
  }},
@@ -339,7 +341,7 @@ const MODULES=[
   plate(K,KNEE,symU([[0,-0.058],[0.018,-0.054],[0.030,-0.026],[0.030,0.022],[0.022,0.046],[0,0.048]],0.004),{t:0.006,off:0.0185,c:0.0025,mat:MAT.white,bot:false});
   for(const v of [-0.014,0,0.014])plate(K,KNEE,rect(-0.019,v-0.0032,0.019,v+0.0032,0.002),{t:0.0008,off:0.0242,c:0.0002,mat:MAT.dark,bot:false,wear:0});
   for(const s of [1,-1]){
-    beam(K,[s*(s>0?0.094:0.084),0,0.010],[s*0.080,-0.003,0.062],0.030,0.008,0.002,MAT.gun,[0,1,0]);
+    beam(K,[s*(s>0?0.094:0.084),0,0.010],[s*0.070,-0.003,0.074],0.030,0.008,0.002,MAT.gun,[0,1,0]);
     K.on(KNEE,s*0.066,-0.004,0.019,()=>bolt(K,0));
   }
   // shin guard: notched under the knee, tapering to the ankle
@@ -365,7 +367,7 @@ const MODULES=[
   for(const s of [1,-1])beam(K,[s*(s>0?0.079:0.070),-0.384,-0.004],[s*0.020,-0.380,-0.074],0.024,0.010,0.003,MAT.gun,[0,1,0]);
   // damper on the outboard side only, clear of the other leg
   box(K,0.018,0.026,0.026,0.003,MAT.gun,[0.0930,-0.075,-0.022]);
-  piston(K,[0.0905,-0.075,-0.040],[0.0500,-0.362,-0.082],0.0105);
+  piston(K,[0.0905,-0.075,-0.040],[0.0500,-0.362,-0.082],0.0105);box(K,0.036,0.020,0.018,0.003,MAT.gun,[0.0350,-0.366,-0.080]);
  }},
 
 {id:'BootRig',name:'Boot rig',layer:'legs',sockets:['foot_l','foot_r'],ex:[0.14,-0.06,0.06],
@@ -402,7 +404,7 @@ const MODULES=[
     bracerShell(K);
     // console wedge, tilted toward the wearer's eye
     K.on(FORE,0,-0.130,0.018,()=>{
-      hexa(K,[[-0.034,-0.066,0],[0.034,-0.066,0],[-0.034,0.066,0],[0.034,0.066,0],[-0.029,-0.058,0.014],[0.029,-0.058,0.014],[-0.029,0.058,0.024],[0.029,0.058,0.024]],0.003,MAT.gun);
+      hexa(K,[[-0.039,-0.071,-0.008],[0.039,-0.071,-0.008],[-0.039,0.071,-0.008],[0.039,0.071,-0.008],[-0.0355,-0.066,0.0133],[0.0355,-0.066,0.0133],[-0.0355,0.066,0.0247],[0.0355,0.066,0.0247]],0.003,MAT.gun);
       K.at([0,0,0.019],[0.0860,0,0],()=>{
         plate(K,FLAT,rect(-0.0255,-0.054,0.0255,0.054,0.004),{t:0.003,c:0.001,mat:MAT.dark,bot:false,wear:0,holes:[]});
         // fuel gauge runs along the forearm
@@ -411,9 +413,9 @@ const MODULES=[
         [MAT.ledG,MAT.ledG,MAT.ledA].forEach((m,i)=>box(K,0.0085,0.0085,0.004,0.0015,m,[0.0125,-0.044+i*0.0145,0.004]));
         disc(K,0.0115,0.010,MAT.bolt,[0.0095,0.020,0.007],AZ,20,0.002);box(K,0.003,0.010,0.002,0.0005,MAT.orangeLt,[0.0095,0.026,0.0125]);
         box(K,0.044,0.0145,0.004,0.001,MAT.white,[0,0.0445,0.0035]);quad(K,0.040,0.0115,MAT.tagS,[0,0.0445,0.0057]);
-        for(const s of [1,-1])rod(K,[s*0.0275,-0.050,0.008],[s*0.0275,0.050,0.008],0.0024,MAT.gun,8);
+        for(const s of [1,-1]){rod(K,[s*0.0290,-0.050,0.009],[s*0.0290,0.050,0.009],0.0024,MAT.gun,8);for(const y of [0.046,-0.046])rod(K,[s*0.0290,y,-0.001],[s*0.0290,y,0.009],0.0024,MAT.gun,8);}
+        for(const x of [0.030,-0.030])for(const y of [0.0600,-0.0600])K.at([x,y,0],null,()=>bolt(K,0,0.0032));
       });
-      for(const x of [0.030,-0.030])for(const y of [0.0615,-0.0615])K.at([x,y,y>0?0.0215:0.0110],null,()=>bolt(K,0,0.0032));
     });
   });
   // hose from the elbow swivel into the shell
@@ -437,7 +439,7 @@ const MODULES=[
 function bracerShell(K){
   plate(K,FORE,symU([[0,-0.214],[0.044,-0.214],[0.074,-0.196],[0.096,-0.150],[0.096,-0.082],[0.072,-0.056],[0,-0.056]],0.007),{t:0.017,off:0.002,c:0.005,mat:MAT.orange});
   plate(K,FORE,rect(-0.100,-0.206,0.100,-0.064,0.010),{t:0.005,off:-0.003,c:0.0015,mat:MAT.gun});
-  const L=FORE.L;for(const v of [-0.090,-0.180]){webbing(K,FORE,rect(0.086,v-0.012,L-0.002,v+0.012),-0.004);webbing(K,FORE,rect(-L+0.002,v-0.012,-0.086,v+0.012),-0.004);}
+  const L=FORE.L;for(const v of [-0.090,-0.180]){webbing(K,FORE,rect(0.086,v-0.012,L-0.0002,v+0.012),-0.004);webbing(K,FORE,rect(-L+0.0002,v-0.012,-0.086,v+0.012),-0.004);}
   for(const s of [1,-1])for(const v of [-0.092,-0.180])K.on(FORE,s*0.066,v,0.019,()=>bolt(K,0,0.0045));
 }
 const LAYERS=[{id:'pack',label:'Back Pack / Core'},{id:'chest',label:'Chest & Shoulders'},{id:'legs',label:'Leg Braces'},{id:'wrist',label:'Wrist Controller'}];
@@ -445,11 +447,19 @@ const LAYERS=[{id:'pack',label:'Back Pack / Core'},{id:'chest',label:'Chest & Sh
 /* build once per module; right-hand copies are baked mirrors */
 root.updateMatrixWorld(true);
 const STATS={modules:MODULES.length,parts:0,tris:0,slots:new Set()};
-for(const m of MODULES){
-  const K=new Part(),first=SOCK[m.sockets[0]],o=first.at||first.o;m.meshes=[];
-  const org=first.o,at=first.at;
+function buildPart(m){
+  const K=new Part(),{o:org,at}=SOCK[m.sockets[0]];
   // authored in world rest space (spine, pelvis), around the shoulder joint (clavicle) or in bone space (limbs)
   K.at(at?[at[0]-org[0],at[1]-org[1],at[2]-org[2]]:org?[-org[0],-org[1],-org[2]]:null,null,()=>m.build(K));
+  return K;
+}
+// full and game versions of one module, with matching piece ids, for tools/export_game.js
+function buildPair(m){
+  const mirror=!!m.mirrorOnly;LOD.tag=true;const high=buildPart(m).mesh(mirror);LOD.low=true;const low=buildPart(m).mesh(mirror);LOD.low=LOD.tag=false;
+  return {high,low};
+}
+for(const m of MODULES){
+  const K=buildPart(m);m.meshes=[];
   m.sockets.forEach(name=>{
     const mirror=(m.sockets.length>1&&name.endsWith('_r'))||!!m.mirrorOnly,me=K.mesh(mirror);
     me.name='SM_PS1_'+m.id+(m.sockets.length>1?(name.endsWith('_r')?'_R':'_L'):'');me.userData={module:m.id,socket:name,ex:mirror?[-m.ex[0],m.ex[1],m.ex[2]]:m.ex};

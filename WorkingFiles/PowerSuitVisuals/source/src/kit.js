@@ -7,8 +7,15 @@ const V3=THREE.Vector3,PI=Math.PI;
 const lerp=(a,b,k)=>a+(b-a)*k;
 const v3=a=>a.isVector3?a.clone():new V3(a[0],a[1],a[2]);
 
+/* ---- game-mesh mode ----
+   LOD.low builds the same part with fewer polygons: small surface detail is left out and baked from the full mesh instead.
+   LOD.tag writes a 'piece' id per vertex. Ids match between the full and low builds, so each piece bakes only from itself. */
+const LOD={low:false,tag:false,mute:0};
+const skip=(K,small)=>{K.piece++;return LOD.low&&(LOD.mute>0||small);};
+const lowSeg=(r,seg)=>LOD.low?Math.min(seg,r<0.004?5:r<0.010?8:r<0.018?12:r<0.035?16:20):seg;
+
 class Part{
-  constructor(){this.b=new Map();this.m=new THREE.Matrix4();this.stack=[];}
+  constructor(){this.piece=0;this.b=new Map();this.m=new THREE.Matrix4();this.stack=[];}
   at(pos,rot,fn){                                   // run fn in a moved and rotated frame
     this.stack.push(this.m.clone());
     const q=new THREE.Quaternion();if(rot)q.setFromEuler(new THREE.Euler(rot[0],rot[1],rot[2]));
@@ -22,12 +29,12 @@ class Part{
     fn(this);this.m=this.stack.pop();return this;
   }
   add(mat,pos,nor,uv,wear,idx){                     // triangles are oriented by their vertex normals
-    let b=this.b.get(mat);if(!b){b={p:[],n:[],u:[],w:[],i:[]};this.b.set(mat,b);}
+    let b=this.b.get(mat);if(!b){b={p:[],n:[],u:[],w:[],k:[],i:[]};this.b.set(mat,b);}
     const base=b.p.length/3,nm=new THREE.Matrix3().getNormalMatrix(this.m),t=new V3();
     for(let i=0;i<pos.length;i++){
       t.copy(pos[i]).applyMatrix4(this.m);b.p.push(t.x,t.y,t.z);
       t.copy(nor[i]).applyMatrix3(nm).normalize();b.n.push(t.x,t.y,t.z);
-      b.u.push(uv[i][0],uv[i][1]);b.w.push(wear[i]);
+      b.u.push(uv[i][0],uv[i][1]);b.w.push(wear[i]);b.k.push(this.piece);
     }
     const e1=new V3(),e2=new V3(),fn=new V3();
     for(let i=0;i<idx.length;i+=3){
@@ -39,17 +46,18 @@ class Part{
     }
   }
   mesh(mirror){                                     // mirror bakes a true left/right copy (no negative scale)
-    const p=[],n=[],u=[],w=[],ix=[],mats=[],g=new THREE.BufferGeometry(),s=mirror?-1:1;let off=0;
+    const p=[],n=[],u=[],w=[],pc=[],ix=[],mats=[],g=new THREE.BufferGeometry(),s=mirror?-1:1;let off=0;
     for(const [mat,b] of this.b){
       if(!b.i.length)continue;
       const base=p.length/3;
       for(let i=0;i<b.p.length;i+=3){p.push(s*b.p[i],b.p[i+1],b.p[i+2]);n.push(s*b.n[i],b.n[i+1],b.n[i+2]);}
-      for(const x of b.u)u.push(x);for(const x of b.w)w.push(x);
+      for(const x of b.u)u.push(x);for(const x of b.w)w.push(x);for(const x of b.k)pc.push(x);
       for(let i=0;i<b.i.length;i+=3)mirror?ix.push(base+b.i[i],base+b.i[i+2],base+b.i[i+1]):ix.push(base+b.i[i],base+b.i[i+1],base+b.i[i+2]);
       g.addGroup(off,b.i.length,mats.length);off+=b.i.length;mats.push(mat);
     }
     g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));
     g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('wear',new THREE.Float32BufferAttribute(w,1));
+    if(LOD.tag)g.setAttribute('piece',new THREE.Float32BufferAttribute(pc,1));
     g.setIndex(ix);g.computeBoundingBox();g.computeBoundingSphere();
     const m=new THREE.Mesh(g,mats);m.castShadow=m.receiveShadow=true;return m;
   }
@@ -109,7 +117,8 @@ const shift=(q,x,y)=>q.map(p=>[p[0]+x,p[1]+y,p[2]]);
    Watertight. Subdivides only where the surface curves, so flat faces stay as large polygons.
    Chamfer normals blend from face to side, which is the usual game-art weighted-normal bevel. */
 function plate(K,surf,outline,o){
-  const t=o.t,c=Math.min(o.c===undefined?0.004:o.c,t*0.7),off=o.off||0,back=!!o.back,mat=o.mat;
+  if(skip(K,o.t<0.0045&&o.bot===false))return;
+  const t=o.t,c0=Math.min(o.c===undefined?0.004:o.c,t*0.7),c=LOD.low&&c0<0.003?0:c0,off=o.off||0,back=!!o.back,mat=o.mat;
   const loops=[area(outline)<0?outline.slice().reverse():outline].concat((o.holes||[]).map(h=>area(h)>0?h.slice().reverse():h));
   const P0=[],P1=[],loopEdges=[],contours=[];
   for(const q of loops){
@@ -140,9 +149,10 @@ function plate(K,surf,outline,o){
   if(!surf.flat){
     flips();
     const bad=(a,b)=>{
-      const L=Math.hypot(P1[a][0]-P1[b][0],P1[a][1]-P1[b][1]);if(L<0.007)return 0;
+      const L=Math.hypot(P1[a][0]-P1[b][0],P1[a][1]-P1[b][1]);if(L<(LOD.low?0.016:0.007))return 0;
       const A=surf.fr(P1[a][0],P1[a][1]),B=surf.fr(P1[b][0],P1[b][1]),M=surf.fr((P1[a][0]+P1[b][0])/2,(P1[a][1]+P1[b][1])/2);
       const dev=A.p.clone().add(B.p).multiplyScalar(0.5).distanceTo(M.p);
+      if(LOD.low)return dev>0.0018||A.n.dot(M.n)<0.94||B.n.dot(M.n)<0.94?L:0;
       return dev>0.0007||A.n.dot(M.n)<0.985||B.n.dot(M.n)<0.985||(L>0.07&&(A.n.dot(B.n)<0.995))?L:0;
     };
     for(let pass=0;pass<14;pass++){
@@ -202,6 +212,9 @@ const prism=(K,q,depth,c,mat,o)=>plate(K,FLAT,q,Object.assign({t:depth,off:-dept
 
 /* ---- chamfered solids ---- */
 function hexa(K,cs,c,mat,wear){                      // cs: 8 corners indexed by bits x|y<<1|z<<2
+  const ln=(a,b)=>v3(cs[a]).distanceTo(v3(cs[b]));
+  if(skip(K,Math.min(ln(0,1),ln(0,2),ln(0,4))<=0.0045))return;
+  if(LOD.low&&c<0.0035)c=0;
   const C=cs.map(v3),F=[[0,2,6,4],[1,3,7,5],[0,1,5,4],[2,3,7,6],[0,1,3,2],[4,5,7,6]],mid=C.reduce((a,b)=>a.add(b),new V3()).multiplyScalar(1/8);
   const p=[],n=[],u=[],w=[],ix=[],at={};
   F.forEach((f,fi)=>{
@@ -215,7 +228,7 @@ function hexa(K,cs,c,mat,wear){                      // cs: 8 corners indexed by
     });
     const b=p.length-4;ix.push(b,b+1,b+2,b,b+2,b+3);
   });
-  K.add(mat,p,n,u,w,ix);
+  K.add(mat,p,n,u,w,ix);if(LOD.low&&!c)return;
   const wx=[],ww=w.map(()=>wear===undefined?1:wear);
   for(let i=0;i<8;i++)for(const bit of [1,2,4]){const j=i^bit;if(j<i)continue;const fs=[0,1,2,3,4,5].filter(f=>F[f].includes(i)&&F[f].includes(j));
     const a=at[fs[0]+'_'+i],b=at[fs[0]+'_'+j],d=at[fs[1]+'_'+i],e=at[fs[1]+'_'+j];wx.push(a,b,e,a,e,d);}
@@ -233,7 +246,9 @@ function beam(K,a,b,w,t,c,mat,hint,w2){              // bar from a to b; w lies 
   hexa(K,cs,c,mat);
 }
 function lathe(K,prof,seg,c,mat,o){                  // prof [[r,y],...] turned around local Y, corners softened by c
-  o=o||{};const n=prof.length,rows=[];
+  o=o||{};if(skip(K,false))return;
+  seg=lowSeg(Math.max(...prof.map(q=>q[0])),seg);if(LOD.low&&c<0.0025)c=0;
+  const n=prof.length,rows=[];
   for(let i=0;i<n-1;i++){
     const a=prof[i],b=prof[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/l,dy=(b[1]-a[1])/l,k=Math.min(c,l*0.45);
     const s=i===0?0:k,e=i===n-2?0:k;
@@ -257,9 +272,9 @@ function rod(K,a,b,r,mat,seg){
   const A=v3(a),B=v3(b),d=B.clone().sub(A),L=d.length(),q=new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),d.normalize()),e=new THREE.Euler().setFromQuaternion(q);
   K.at(A.toArray(),[e.x,e.y,e.z],()=>lathe(K,[[0,0],[r,0],[r,L],[0,L]],seg||14,Math.min(0.0015,r*0.3),mat));
 }
-function bolt(K,h,r){r=r||0.0055;K.at([0,0,h||0],AZ,()=>{lathe(K,[[0,0],[r*1.35,0],[r*1.35,0.0012],[0,0.0012]],10,0.0004,MAT.bolt);lathe(K,[[r,0.0012],[r,0.005],[0,0.005]],6,0.001,MAT.bolt,{flat:true});});}
+function bolt(K,h,r){r=r||0.0055;LOD.mute++;K.at([0,0,h||0],AZ,()=>{lathe(K,[[0,0],[r*1.35,0],[r*1.35,0.0012],[0,0.0012]],10,0.0004,MAT.bolt);lathe(K,[[r,0.0012],[r,0.005],[0,0.005]],6,0.001,MAT.bolt,{flat:true});});LOD.mute--;}
 function tube(K,pts,r,mat,o){
-  o=o||{};const curve=new THREE.CatmullRomCurve3(pts.map(v3),!!o.closed,'centripetal'),len=curve.getLength(),n=Math.max(6,Math.round(len/(o.step||0.014))),seg=o.seg||10,fr=curve.computeFrenetFrames(n,!!o.closed);
+  o=o||{};if(skip(K,false))return;const curve=new THREE.CatmullRomCurve3(pts.map(v3),!!o.closed,'centripetal'),len=curve.getLength(),n=Math.max(LOD.low?4:6,Math.round(len/(o.step||0.014)/(LOD.low?2:1))),seg=LOD.low?Math.min(o.seg||10,r<0.007?5:7):o.seg||10,fr=curve.computeFrenetFrames(n,!!o.closed);
   const p=[],nn=[],u=[],w=[],ix=[];
   for(let i=0;i<=n;i++){const c=curve.getPointAt(i/n);for(let j=0;j<=seg;j++){const a=j/seg*2*PI,d=fr.normals[i].clone().multiplyScalar(Math.cos(a)).addScaledVector(fr.binormals[i],Math.sin(a));
     p.push(c.clone().addScaledVector(d,r));nn.push(d);u.push(o.braid?[i/n*len/0.04,j/seg*2]:[i/n*len,j/seg]);w.push(0);}}
@@ -269,11 +284,12 @@ function tube(K,pts,r,mat,o){
 function gland(K,p,dir,r,L){const A=v3(p),d=v3(dir).normalize();rod(K,A.clone().addScaledVector(d,-L/2),A.clone().addScaledVector(d,L/2),r,MAT.gun,14);rod(K,A.clone().addScaledVector(d,-L*0.18),A.clone().addScaledVector(d,L*0.18),r*1.2,MAT.gun,6);}
 function piston(K,a,b,r){
   const A=v3(a),B=v3(b),d=B.clone().sub(A).normalize(),P=k=>A.clone().lerp(B,k);
-  rod(K,P(0.06),P(0.6),r,MAT.gun,16);rod(K,P(0.57),P(0.64),r*1.2,MAT.gun,16);rod(K,P(0.5),P(0.95),r*0.5,MAT.rod,12);
+  rod(K,P(0),P(0.6),r,MAT.gun,16);rod(K,P(0.57),P(0.64),r*1.2,MAT.gun,16);rod(K,P(0.5),P(1),r*0.5,MAT.rod,12);
   for(const q of [A,B]){const m=q;rod(K,m.clone().add(new V3(-r*1.1,0,0)),m.clone().add(new V3(r*1.1,0,0)),r*0.95,MAT.gun,12);}
 }
-function quad(K,w,h,mat,pos,rot){K.at(pos,rot,()=>K.add(mat,[new V3(-w/2,-h/2,0),new V3(w/2,-h/2,0),new V3(w/2,h/2,0),new V3(-w/2,h/2,0)],[0,1,2,3].map(()=>new V3(0,0,1)),[[0,0],[1,0],[1,1],[0,1]],[0,0,0,0],[0,1,2,0,2,3]));}
+function quad(K,w,h,mat,pos,rot){if(skip(K,true))return;K.at(pos,rot,()=>K.add(mat,[new V3(-w/2,-h/2,0),new V3(w/2,-h/2,0),new V3(w/2,h/2,0),new V3(-w/2,h/2,0)],[0,1,2,3].map(()=>new V3(0,0,1)),[[0,0],[1,0],[1,1],[0,1]],[0,0,0,0],[0,1,2,0,2,3]));}
 function loft(K,s,v0,v1,nu,nv,mat){                  // closed body volume from a symmetric surface
+  K.piece++;
   const p=[],n=[],u=[],w=[],ix=[];
   for(let i=0;i<=nv;i++)for(let j=0;j<=nu;j++){const v=lerp(v0,v1,i/nv),uu=lerp(-s.L,s.L,j/nu),f=s.calc(Math.max(-s.L+1e-4,Math.min(s.L-1e-4,uu)),v);p.push(f.p);n.push(f.n);u.push([uu,v]);w.push(0);}
   for(let i=0;i<nv;i++)for(let j=0;j<nu;j++){const a=i*(nu+1)+j,b=a+1,d=a+nu+1,e=d+1;ix.push(a,b,e,a,e,d);}
@@ -286,6 +302,7 @@ function loft(K,s,v0,v1,nu,nv,mat){                  // closed body volume from 
   }
 }
 function ball(K,r,mat,pos,sc){
+  K.piece++;
   const g=new THREE.SphereGeometry(r,20,14),P=g.attributes.position,N=g.attributes.normal,p=[],n=[],u=[],w=[],s=sc||[1,1,1];
   for(let i=0;i<P.count;i++){p.push(new V3(P.getX(i)*s[0],P.getY(i)*s[1],P.getZ(i)*s[2]));n.push(new V3(N.getX(i)/s[0],N.getY(i)/s[1],N.getZ(i)/s[2]).normalize());u.push([0,0]);w.push(0);}
   K.at(pos,null,()=>K.add(mat,p,n,u,w,Array.from(g.index.array)));

@@ -13,7 +13,9 @@ Written for whoever picks this up on a desktop with the game installed, includin
 
 A Linux modding setup exists, so running Unreal in the cloud is not impossible. It was not attempted: the cloud machine had no GPU, no game, 15 GB of memory and storage that is wiped, so it could at best compile and never test.
 
-## Step 1: decide what the suit attaches to
+## Step 1: decide what the suit attaches to (decided: standalone first)
+
+The owner chose **option B, the standalone cosmetic mod**, on 27 December 2026. The reasoning is kept below. Continue at step 2.
 
 **PowerSuit 1.4.0 and ArmorModules 4.3.0 are both marked "Broken by 1.0"** on ficsit.app. Their last releases are from 11 February 2024 and target SML `^3.7.0`. The current loader is SML 3.12.1 on Unreal 5.6.1. Neither public repo has a branch with a port. So there is no working suit in the current game to dress.
 
@@ -22,7 +24,7 @@ A Linux modding setup exists, so running Unreal in the cloud is not impossible. 
 | A. Port PowerSuit, then ArmorModules | Keeps the full feature set | Needs C++ work across several engine versions before any art shows up. Unknown size |
 | B. Standalone cosmetic mod that puts the meshes on the Pioneer | Small, testable soon, reusable by A later | No suit gameplay until A happens |
 
-Recommendation: **B first**, structured so the visual actor can be spawned by PowerSuit later. Before starting A, ask the original authors (Discord link in the repo README) whether a port is already under way.
+Build B so the visual actor can be spawned by PowerSuit later. Before starting A, ask the original authors (Discord link in the repo README) whether a port is already under way.
 
 ## Step 2: install the toolchain
 
@@ -37,11 +39,20 @@ Follow <https://docs.ficsit.app/satisfactory-modding/latest/Development/Beginner
 
 ## Step 3: attach one part before making any more art
 
-Use `SM_PS1_GauntletController`. It is self-contained and visible in both first and third person.
+Use the finished gauntlet in `game/GauntletController/`. It is self-contained and visible in both first and third person.
 
-1. Export it from Blender at 1 unit = 1 m and check that it is about 23 cm long in Unreal.
-2. Attach it to the left forearm of the third-person mesh.
-3. Walk, crouch, climb a ladder, ride a vehicle, use a hypertube.
+1. Import `SM_PS1_GauntletController_LOD0.fbx`, then add `_LOD1` and `_LOD2` as its LODs in the Static Mesh Editor. Turn off lightmap UV generation. It should measure about 23 cm along its longest side.
+2. Import the textures and build one opaque material:
+
+   | Texture | Unreal setting | Goes to |
+   |---|---|---|
+   | `_BC` | sRGB on | Base Color |
+   | `_N` | Compression: Normalmap. Already DirectX, so do not flip green | Normal |
+   | `_ORM` | Compression: Masks, sRGB off | R = Ambient Occlusion, G = Roughness, B = Metallic |
+   | `_E` | sRGB on | Emissive Color, through a strength multiplier |
+
+3. Attach it to the left forearm of the third-person mesh.
+4. Walk, crouch, climb a ladder, ride a vehicle, use a hypertube.
 
 **Done when:** it stays on the arm, on the correct side, in multiplayer as well as single player. This one test answers scale, axes, mirroring, bone names and replication cheaply.
 
@@ -57,11 +68,13 @@ Then:
 
 ## Step 5: make it game-ready
 
+**Progress:** the gauntlet is done and the tools handle any module. The simplified versions of all 14 modules already total about 31,500 triangles, but only the gauntlet has been baked and looked at. Hold the rest until the refit in step 4, then re-run the tools.
+
 The blockout is not a game mesh. Proposed targets, to be checked against comparable base-game equipment once it can be inspected:
 
 | Item | Now | Proposed |
 |---|---|---|
-| Triangles, whole suit | 100,509 | 35,000 to 45,000 at LOD0, then two or three LODs |
+| Triangles, whole suit | 101,389 | 35,000 to 45,000 at LOD0, then two or three LODs |
 | Materials | 22 | 3: one opaque atlas, one glass, one emissive |
 | UVs | Tiling, overlapping | One non-overlapping layout for the atlas |
 | Bolts, vents, panel lines | Modelled | Mostly baked to the normal map |
@@ -99,4 +112,4 @@ Read from C++ source and from names inside asset files. **The assets have not be
 
 ## First message for a desktop session
 
-> Read `WorkingFiles/PowerSuitVisuals/README.md`, `DESIGN.md` and `UNREAL_HANDOFF.md`. We are at step 1. Check whether the Satisfactory modding toolchain is installed on this machine, tell me what is missing, and do not commit any extracted game files.
+> Read `WorkingFiles/PowerSuitVisuals/README.md`, `DESIGN.md` and `UNREAL_HANDOFF.md`. We are building the standalone cosmetic mod and are at step 2. Check whether the Satisfactory modding toolchain is installed on this machine, tell me what is missing, and do not commit any extracted game files.
