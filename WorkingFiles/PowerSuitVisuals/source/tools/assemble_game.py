@@ -95,3 +95,7 @@ if args.lod == 0:
         if im.filepath and im.packed_file:
             im.unpack(method='REMOVE')
     bpy.ops.wm.save_as_mainfile(filepath=str(GAME / 'PowerSuit_T1_Game.blend'), compress=True, relative_remap=True)
+    for img in bpy.data.images:  # relative texture paths, so the file works on any computer
+        if img.source == 'FILE' and img.filepath:
+            img.filepath = bpy.path.relpath(img.filepath)
+    bpy.ops.wm.save_mainfile()
