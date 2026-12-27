@@ -79,13 +79,16 @@ Then:
 
 ## Step 5: make it game-ready
 
-**Progress:** the gauntlet is done and the tools handle any module. The simplified versions of all 14 modules already total about 31,500 triangles, but only the gauntlet has been baked and looked at. Hold the rest until the refit in step 4, then re-run the tools.
+**Progress:** the gauntlet is done, and the other 13 modules exist as drafts in `game/`: 28,069 triangles for the whole suit at LOD0, 16,848 at LOD1, 10,686 at LOD2. Use the drafts to test attachment and materials once the gauntlet works. After the refit in step 4, re-run the tools at 2K and replace them.
+
+- Paired modules come as `_L` and `_R` files that share one set of textures.
+- `SM_PS1_PowerPack` has a second material slot, `M_PS1_Glass`, for the amber sight glass. Give it a translucent material. Every other mesh has one opaque slot.
 
 The blockout is not a game mesh. Proposed targets, to be checked against comparable base-game equipment once it can be inspected:
 
 | Item | Now | Proposed |
 |---|---|---|
-| Triangles, whole suit | 101,389 | 35,000 to 45,000 at LOD0, then two or three LODs |
+| Triangles, whole suit | 102,161 detailed, 28,069 draft | 35,000 to 45,000 at LOD0, then two or three LODs |
 | Materials | 22 | 3: one opaque atlas, one glass, one emissive |
 | UVs | Tiling, overlapping | One non-overlapping layout for the atlas |
 | Bolts, vents, panel lines | Modelled | Mostly baked to the normal map |
