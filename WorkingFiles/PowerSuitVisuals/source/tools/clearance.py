@@ -1,4 +1,4 @@
-"""Report which meshes intersect in each pose. Needs Blender's Python (pip install bpy, or blender -b -P).
+"""Report which meshes intersect in each pose. Needs Blender's Python (pip install -r requirements.txt, or blender -b -P).
 
 Counts are intersecting triangle pairs. Parts that are bolted together always touch, so posed results list
 only pairs that got clearly worse than in the stand pose. Run dump_poses.js first.

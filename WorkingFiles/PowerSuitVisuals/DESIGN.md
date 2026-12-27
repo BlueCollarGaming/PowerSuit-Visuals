@@ -29,7 +29,7 @@ It is not sleek superhero armour, gothic power armour, cyberpunk or organic sci-
 
 ## Modules
 
-14 modules, 19 meshes, 100,509 triangles in total. Sizes are width × height × depth in cm, measured from the meshes. Paired modules list the left side; the right is a baked mirror, not a negative scale.
+14 modules, 19 meshes, 101,389 triangles in total. Sizes are width × height × depth in cm, measured from the meshes. Paired modules list the left side; the right is a baked mirror, not a negative scale.
 
 | Mesh | Planned bone | Size | Triangles | Material slots |
 |---|---|---|---|---|
@@ -38,15 +38,15 @@ It is not sleek superhero armour, gothic power armour, cyberpunk or organic sci-
 | `SM_PS1_ShoulderYoke` | `spine_03` | 34 × 15 × 32 | 6,928 | 4 |
 | `SM_PS1_Pauldron_L / _R` | `clavicle_l / _r` | 19 × 10 × 21 | 3,034 | 5 |
 | `SM_PS1_SensorPod` | `clavicle_l` | 13 × 18 × 21 | 2,866 | 8 |
-| `SM_PS1_UpperArmLame_L / _R` | `upperarm_l / _r` | 15 × 15 × 17 | 1,642 | 4 |
+| `SM_PS1_UpperArmLame_L / _R` | `upperarm_l / _r` | 15 × 15 × 17 | 1,730 | 4 |
 | `SM_PS1_WaistBellows` | `spine_02` | 35 × 10 × 27 | 2,384 | 3 |
-| `SM_PS1_HipBelt` | `pelvis` | 45 × 14 × 26 | 2,054 | 5 |
-| `SM_PS1_ThighBrace_L / _R` | `thigh_l / _r` | 24 × 51 × 24 | 8,062 | 5 |
-| `SM_PS1_ShinGuard_L / _R` | `calf_l / _r` | 22 × 47 × 28 | 10,376 | 8 |
+| `SM_PS1_HipBelt` | `pelvis` | 45 × 14 × 26 | 2,142 | 5 |
+| `SM_PS1_ThighBrace_L / _R` | `thigh_l / _r` | 24 × 51 × 24 | 8,134 | 5 |
+| `SM_PS1_ShinGuard_L / _R` | `calf_l / _r` | 22 × 47 × 28 | 10,420 | 8 |
 | `SM_PS1_BootRig_L / _R` | `foot_l / _r` | 14 × 12 × 29 | 2,566 | 5 |
 | `SM_PS1_ArmConduit` | `upperarm_l` | 13 × 25 × 16 | 1,472 | 4 |
-| `SM_PS1_GauntletController` | `lowerarm_l` | 16 × 23 × 16 | 6,448 | 13 |
-| `SM_PS1_ToolBracer` | `lowerarm_r` | 14 × 16 × 14 | 5,192 | 5 |
+| `SM_PS1_GauntletController` | `lowerarm_l` | 16 × 23 × 16 | 6,768 | 13 |
+| `SM_PS1_ToolBracer` | `lowerarm_r` | 14 × 16 × 14 | 5,256 | 5 |
 
 One part is flexible: `FLEX_PS1_PackToArm`, the braided hose from the pack to the left arm.
 
@@ -88,6 +88,7 @@ The same frame serves every tier, and tiers swap what is bolted to it.
 
 | Decision | Why |
 |---|---|
+| Standalone cosmetic mod first, PowerSuit port later | Neither PowerSuit nor ArmorModules runs in the current game, and a standalone mod can be tested soon |
 | Heavy Utility Vest is the only base | Chosen over the Exoskeleton Rig and the Field Engineer Harness |
 | Sensor pod and braided hose on the left | Carried over from the Field Engineer Harness |
 | Pod has no whip antenna | The mod's icon shows a helmet that already has one on that side |

@@ -104,5 +104,5 @@ function resize(){
 new ResizeObserver(resize).observe(canvas);resize();
 function draw(){renderer.setRenderTarget(null);renderer.clear();renderer.render(scene,camera);AO.run();}
 syncVisibility();syncMaterials();renderPanel();setView('three-quarter',true);
-window.__viewer={THREE,scene,root,B,BODY,SOCK,MODULES,STATS,FLEX,state,camera,controls,MAT,setView,setPose,go,applyPose,setExplode,POSES,FPOSE,cur,draw,syncMaterials,syncVisibility,redraw(){dirty=true;}};
+window.__viewer={THREE,buildPair,scene,root,B,BODY,SOCK,MODULES,STATS,FLEX,state,camera,controls,MAT,setView,setPose,go,applyPose,setExplode,POSES,FPOSE,cur,draw,syncMaterials,syncVisibility,redraw(){dirty=true;}};
 (function loop(now){requestAnimationFrame(loop);if(tween)step(now||performance.now());else controls.update();if(dirty){dirty=false;draw();}})();

@@ -1,6 +1,6 @@
 """Turn the exported GLB into an organised .blend. Usage: python tools/make_blend.py [--render]
 
-Needs Blender's Python: pip install bpy, or blender -b -P tools/make_blend.py. Run export_glb.js first.
+Needs Blender's Python: pip install -r requirements.txt, or blender -b -P tools/make_blend.py. Run export_glb.js first.
 """
 import json
 import sys
