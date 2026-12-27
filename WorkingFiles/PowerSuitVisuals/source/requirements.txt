@@ -1,0 +1,2 @@
+# Blender as a Python module. Pinned: the bake uses API that changes between Blender versions.
+bpy==5.3.1

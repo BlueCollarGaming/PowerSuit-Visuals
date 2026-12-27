@@ -6,7 +6,7 @@ A wearable 3D body for the power suit, which today is shown as recoloured base-g
 |---|---|---|
 | ![Front three-quarter view](images/three-quarter.jpg) | ![Back view](images/back.jpg) | ![Exploded view](images/exploded.jpg) |
 
-The first game-ready part, rendered from the exported FBX files and textures. Left to right: LOD0 (1,353 triangles), LOD1 (744), LOD2 (378).
+The first game-ready part, rendered from the exported FBX files and textures. Left to right: LOD0 (1,353 triangles), LOD1 (788), LOD2 (486).
 
 ![Gauntlet at three levels of detail](images/gauntlet-game.jpg)
 
@@ -36,7 +36,7 @@ The first game-ready part, rendered from the exported FBX files and textures. Le
 cd WorkingFiles/PowerSuitVisuals/source
 npm install                      # three.js and Playwright, pinned
 npx playwright install chromium  # skip if Chromium is already set up
-pip install bpy                  # only for the Python tools under tools/
+pip install -r requirements.txt  # Blender 5.3.1 as a module, only for the Python tools
 
 python3 build.py                 # src/ -> viewer/index.html
 node tools/export_glb.js         # viewer -> blender/PowerSuit_T1_Rev3.glb

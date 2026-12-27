@@ -41,7 +41,12 @@ Follow <https://docs.ficsit.app/satisfactory-modding/latest/Development/Beginner
 
 Use the finished gauntlet in `game/GauntletController/`. It is self-contained and visible in both first and third person.
 
-1. Import `SM_PS1_GauntletController_LOD0.fbx`, then add `_LOD1` and `_LOD2` as its LODs in the Static Mesh Editor. Turn off lightmap UV generation. It should measure about 23 cm along its longest side.
+1. Import `SM_PS1_GauntletController_LOD0.fbx`, then add `_LOD1` and `_LOD2` as its LODs in the Static Mesh Editor. Import settings:
+   - **Normals:** use the ones in the file (Recompute Normals off) and keep MikkTSpace on. The normal map was baked against them.
+   - **Collision:** none, and set the component to NoCollision in game, or the armor will push the player around.
+   - **Lightmap UVs:** off.
+
+    It should measure about 23 cm along its longest side.
 2. Import the textures and build one opaque material:
 
    | Texture | Unreal setting | Goes to |
@@ -55,6 +60,12 @@ Use the finished gauntlet in `game/GauntletController/`. It is self-contained an
 4. Walk, crouch, climb a ladder, ride a vehicle, use a hypertube.
 
 **Done when:** it stays on the arm, on the correct side, in multiplayer as well as single player. This one test answers scale, axes, mirroring, bone names and replication cheaply.
+
+### If you use Blender on the desktop
+
+- Use Blender 5.3, the version the files and tools were made with. The Blender Lab MCP add-on needs 5.1 or newer and a running Blender window; the tools here need neither.
+- Units are metric, 1 unit = 1 m. Each mesh's origin is its joint. Names follow `SM_PS1_<Module>_LOD<n>` and `T_PS1_<Module>_<BC|N|ORM|E>`.
+- Change parts in `source/src/suit.js` or a new script, one module at a time, and run `tools/check_game.py` before importing. It fails on inside-out faces, broken edges, overlapping UVs, wrong size, extra materials and triangle limits.
 
 ## Step 4: get the real body into Blender
 

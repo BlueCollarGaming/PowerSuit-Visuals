@@ -1,7 +1,7 @@
 """Bake a module's full-detail mesh onto its game mesh and export it for Unreal.
 
 Usage: python3 tools/bake_game.py GauntletController [--size 2048] [--preview]
-Needs Blender's Python (pip install bpy). Run tools/export_game.js for the module first.
+Needs Blender's Python (pip install -r requirements.txt). Run tools/export_game.js for the module first.
 
 Writes to ../game/<module>/:
   SM_PS1_<module>_LOD0..2.fbx   one material slot, shared UVs
@@ -28,6 +28,8 @@ args = ap.parse_args()
 NAME, SIZE = args.module, args.size
 OUT = HERE.parent.parent / 'game' / NAME
 OUT.mkdir(parents=True, exist_ok=True)
+GAP = 12 / 2048                  # space between UV islands: 12 px at 2K. Fixed, so every bake size gets the same layout
+FLOOR = 20                       # no separate piece is simplified below this, or thin parts collapse
 LODS = [1.0, 0.55, 0.28]         # share of LOD0 triangles
 CAGE, REACH = 0.012, 0.030       # metres: how far detail may stand proud of the game mesh, and total ray length
 
@@ -48,7 +50,9 @@ body = BVHTree.FromPolygons(body_v, body_t)
 
 
 def only(*objs):
-    bpy.ops.object.select_all(action='DESELECT')
+    bpy.context.view_layer.update()  # drops objects deleted since the last refresh
+    for o in sc.objects:
+        o.select_set(False)
     for o in objs:
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[-1]
@@ -183,7 +187,7 @@ only(low)
 bpy.ops.object.mode_set(mode='EDIT')
 bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.select_all(action='SELECT')
-bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=6 / SIZE)
+bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=GAP)
 bpy.ops.object.mode_set(mode='OBJECT')
 bm = bmesh.new()
 bm.from_mesh(me)
@@ -401,18 +405,85 @@ L(join.outputs[0], nm.inputs['Color']); L(nm.outputs[0], b.inputs['Normal'])
 for n in ('_PIECE', '_WEAR'):
     if n in low.data.attributes:
         low.data.attributes.remove(low.data.attributes[n])
+
+
+def uv_corners(me):
+    uv = me.uv_layers[0].data
+    return [[Vector((*uv[k].uv, 0)) for k in p.loop_indices] for p in me.polygons]
+
+
+def strayed(me, piece, atlas, owner_of):
+    """Share of the surface that reads another piece's texture: simplifying can drag a face across a UV seam."""
+    total = bad = 0
+    for p, uv in zip(me.polygons, uv_corners(me)):
+        off = 0
+        for i in range(8):
+            for j in range(8 - i):
+                q = uv[0] + (uv[1] - uv[0]) * ((i + 1 / 3) / 8) + (uv[2] - uv[0]) * ((j + 1 / 3) / 8)
+                off += owner_of[atlas.find_nearest(q)[2]] != piece
+        total += p.area
+        bad += p.area * off / 36
+    return bad / max(total, 1e-12)
+
+
+def simplified(src, ratio, name):
+    """Decimate each connected piece on its own, keeping enough of it that its shape and texture survive."""
+    bm = bmesh.new()
+    bm.from_mesh(src.data)
+    part, count = {}, []
+    for v in bm.verts:
+        if v in part:
+            continue
+        part[v], todo, faces = len(count), [v], set()
+        while todo:
+            u = todo.pop()
+            faces.update(u.link_faces)
+            for e in u.link_edges:
+                w = e.other_vert(u)
+                if w not in part:
+                    part[w] = len(count)
+                    todo.append(w)
+        count.append(len(faces))
+    ids = [part[v] for v in bm.verts]
+    uv = uv_corners(src.data)
+    atlas = BVHTree.FromPolygons([c for t in uv for c in t], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(uv))])
+    owner_of = [ids[p.vertices[0]] for p in src.data.polygons]
+    bm.free()
+    out = bmesh.new()
+    for k, n in enumerate(count):
+        one = bmesh.new()
+        one.from_mesh(src.data)
+        bmesh.ops.delete(one, geom=[v for v, q in zip(list(one.verts), ids) if q != k], context='VERTS')
+        me = src.data.copy()
+        one.to_mesh(me)
+        one.free()
+        tmp = bpy.data.objects.new('piece', me)
+        sc.collection.objects.link(tmp)
+        d = tmp.modifiers.new('lod', 'DECIMATE')
+        d.use_collapse_triangulate = True
+        want = max(ratio, FLOOR / n)
+        while True:
+            d.ratio = min(1, want)
+            res = tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+            if want >= 1 or strayed(res, k, atlas, owner_of) < .001:
+                break
+            want *= 1.15
+        out.from_mesh(res)
+        bpy.data.objects.remove(tmp)
+        bpy.data.meshes.remove(me)
+    me = src.data.copy()
+    out.to_mesh(me)
+    out.free()
+    o = bpy.data.objects.new(name, me)
+    me.name = name
+    sc.collection.objects.link(o)
+    return o
+
+
 low.name = low.data.name = f'SM_PS1_{NAME}_LOD0'
 lods = [low]
 for i, ratio in enumerate(LODS[1:], 1):
-    o = low.copy()
-    o.data = low.data.copy()
-    o.name = o.data.name = f'SM_PS1_{NAME}_LOD{i}'
-    sc.collection.objects.link(o)
-    d = o.modifiers.new('lod', 'DECIMATE')
-    d.ratio, d.use_collapse_triangulate = ratio, True
-    only(o)
-    bpy.ops.object.modifier_apply(modifier='lod')
-    lods.append(o)
+    lods.append(simplified(low, ratio, f'SM_PS1_{NAME}_LOD{i}'))
 for o in lods:
     only(o)
     bpy.ops.export_scene.fbx(filepath=str(OUT / f'{o.name}.fbx'), use_selection=True, object_types={'MESH'}, mesh_smooth_type='FACE',
