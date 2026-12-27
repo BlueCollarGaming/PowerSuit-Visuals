@@ -1,0 +1,15 @@
+{
+  "name": "powersuit-visuals-tools",
+  "private": true,
+  "description": "Build, export and clearance tools for the Tier 1 power suit blockout",
+  "scripts": {
+    "build": "python3 build.py",
+    "export": "node tools/export_glb.js",
+    "images": "node tools/screenshots.js",
+    "poses": "node tools/dump_poses.js"
+  },
+  "dependencies": {
+    "playwright": "1.63.0",
+    "three": "0.147.0"
+  }
+}

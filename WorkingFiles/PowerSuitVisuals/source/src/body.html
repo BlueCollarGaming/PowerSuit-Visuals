@@ -1,0 +1,82 @@
+<main class="app">
+  <section class="stage" aria-label="3D suit viewer">
+    <canvas id="view" aria-label="3D model of the Heavy Utility Vest power suit on a mannequin"></canvas>
+    <div class="fallback" id="fallback"><p>The 3D view could not start. This page needs WebGL and the three.js library from cdn.jsdelivr.net.</p></div>
+    <div class="stage-top">
+      <p class="eyebrow">Tier 1 · Biofuel power suit</p>
+      <p class="design">Heavy Utility Vest <span>Rev 3</span></p>
+      <p class="hint" id="hint">Drag to orbit · scroll to zoom · right-drag to pan</p>
+    </div>
+    <div class="stage-bottom">
+      <div class="bars">
+        <div class="bar" id="poses" role="group" aria-label="Pose">
+          <span class="lab">Pose</span>
+          <button class="posebtn" data-pose="stand" aria-pressed="true">Stand</button>
+          <button class="posebtn" data-pose="stride" aria-pressed="false">Stride</button>
+          <button class="posebtn" data-pose="crouch" aria-pressed="false">Crouch</button>
+          <button class="posebtn" data-pose="reach" aria-pressed="false">Reach</button>
+        </div>
+        <div class="bar" id="views" role="group" aria-label="Camera view">
+          <span class="lab">View</span>
+          <button class="viewbtn" data-view="front" aria-pressed="false">Front</button>
+          <button class="viewbtn" data-view="side" aria-pressed="false">Side</button>
+          <button class="viewbtn" data-view="back" aria-pressed="false">Back</button>
+          <button class="viewbtn" data-view="three-quarter" aria-pressed="true">3/4 view</button>
+          <button class="viewbtn" data-view="fpp" aria-pressed="false">First person</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="Design details">
+    <header>
+      <p class="eyebrow" style="color:var(--muted);text-shadow:none">Base design · revision 3</p>
+      <h1>Heavy Utility Vest</h1>
+      <p class="blurb">A gunmetal load frame carries the pack weight over the shoulders, through the belt and down each leg to the boot. The orange plates are shaped covers bolted onto that frame, with the headlamp and arm hose on the wearer's left.</p>
+      <div class="stats" id="v-stats"></div>
+    </header>
+
+    <section>
+      <h2>Layers</h2>
+      <div class="layers" id="layers" role="group" aria-label="Show or hide layers"></div>
+    </section>
+
+    <section>
+      <h2>Inspect</h2>
+      <div class="layers" id="modes" role="group" aria-label="Inspection modes">
+        <button class="layer" data-mode="explode" aria-pressed="false"><span class="sw"></span><span>Exploded</span></button>
+        <button class="layer" data-mode="clay" aria-pressed="false"><span class="sw"></span><span>Clay</span></button>
+        <button class="layer" data-mode="tint" aria-pressed="false"><span class="sw"></span><span>Mod's green undersuit</span></button>
+      </div>
+    </section>
+
+    <section>
+      <h2>What the mod repo changes</h2>
+      <ul class="finds">
+        <li><b>The back slot is already taken</b>PowerSuit shows the base-game HoverPack through <code>Attach_HoverPack</code>. This pack has to replace it, and the parent blueprint already has a <code>Hide3PHoverPack</code> name to look at first.</li>
+        <li><b>Both first-person hands carry controllers</b><code>HoverpackControllers1p</code> sits on the hands, so the gauntlet stops 5 cm short of the wrist.</li>
+        <li><b>The helmet is big and has its own antenna</b>The mannequin head is now a brimmed clearance volume, and the pod lost its whip antenna so the two do not compete.</li>
+        <li><b>Two parts move on their own</b>The pauldrons swing up to 22° on their yoke pins as the arms lift, and one flexible hose joins the pack to the left arm. Every other part is rigid on one bone.</li>
+        <li><b>Socket names still need checking</b>The names below are Unreal mannequin defaults. The repos only confirm <code>ArmBaseSocket</code>, <code>hand_l</code> and <code>hand_r</code>.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Module socket breakdown</h2>
+      <div id="breakdown"></div>
+      <p class="foot">Bounds and triangle counts are measured from the meshes shown here. Bounds are width × height × depth in the bone's rest orientation. Proportions come from a generic mannequin, so expect to refit against the real character mesh.</p>
+    </section>
+
+    <section>
+      <h2>Material key</h2>
+      <ul class="swatches">
+        <li><i style="background:#E57A25"></i>Chassis orange <code>#E57A25</code></li>
+        <li><i style="background:#2E3238"></i>Gunmetal frame <code>#2E3238</code></li>
+        <li><i style="background:#D9D9D6"></i>Ceramic panel <code>#D9D9D6</code></li>
+        <li><i style="background:#FFA21A"></i>Biofuel amber <code>#FFA21A</code></li>
+        <li><i style="background:#FFE3EE"></i>Quartz lens <code>#FFE3EE</code></li>
+        <li><i style="background:repeating-linear-gradient(135deg,#e9b81c 0 5px,#17191c 5px 10px)"></i>Hazard stripe</li>
+      </ul>
+    </section>
+  </aside>
+</main>
