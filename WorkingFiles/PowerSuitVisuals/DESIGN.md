@@ -29,19 +29,19 @@ It is not sleek superhero armour, gothic power armour, cyberpunk or organic sci-
 
 ## Modules
 
-14 modules, 19 meshes, 101,389 triangles in total. Sizes are width × height × depth in cm, measured from the meshes. Paired modules list the left side; the right is a baked mirror, not a negative scale.
+14 modules, 19 meshes, 102,161 triangles in total. Sizes are width × height × depth in cm, measured from the meshes. Paired modules list the left side; the right is a baked mirror, not a negative scale.
 
 | Mesh | Planned bone | Size | Triangles | Material slots |
 |---|---|---|---|---|
-| `SM_PS1_PowerPack` | `spine_03` | 36 × 64 × 23 | 12,710 | 14 |
-| `SM_PS1_ChestCarapace` | `spine_03` | 45 × 32 × 34 | 9,095 | 13 |
+| `SM_PS1_PowerPack` | `spine_03` | 36 × 64 × 23 | 12,998 | 14 |
+| `SM_PS1_ChestCarapace` | `spine_03` | 45 × 32 × 34 | 9,157 | 13 |
 | `SM_PS1_ShoulderYoke` | `spine_03` | 34 × 15 × 32 | 6,928 | 4 |
 | `SM_PS1_Pauldron_L / _R` | `clavicle_l / _r` | 19 × 10 × 21 | 3,034 | 5 |
-| `SM_PS1_SensorPod` | `clavicle_l` | 13 × 18 × 21 | 2,866 | 8 |
+| `SM_PS1_SensorPod` | `clavicle_l` | 13 × 18 × 21 | 2,822 | 8 |
 | `SM_PS1_UpperArmLame_L / _R` | `upperarm_l / _r` | 15 × 15 × 17 | 1,730 | 4 |
 | `SM_PS1_WaistBellows` | `spine_02` | 35 × 10 × 27 | 2,384 | 3 |
-| `SM_PS1_HipBelt` | `pelvis` | 45 × 14 × 26 | 2,142 | 5 |
-| `SM_PS1_ThighBrace_L / _R` | `thigh_l / _r` | 24 × 51 × 24 | 8,134 | 5 |
+| `SM_PS1_HipBelt` | `pelvis` | 45 × 14 × 26 | 2,152 | 5 |
+| `SM_PS1_ThighBrace_L / _R` | `thigh_l / _r` | 24 × 51 × 24 | 8,362 | 5 |
 | `SM_PS1_ShinGuard_L / _R` | `calf_l / _r` | 22 × 47 × 28 | 10,420 | 8 |
 | `SM_PS1_BootRig_L / _R` | `foot_l / _r` | 14 × 12 × 29 | 2,566 | 5 |
 | `SM_PS1_ArmConduit` | `upperarm_l` | 13 × 25 × 16 | 1,472 | 4 |

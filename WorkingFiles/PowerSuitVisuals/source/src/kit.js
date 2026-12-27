@@ -288,6 +288,12 @@ function piston(K,a,b,r){
   for(const q of [A,B]){const m=q;rod(K,m.clone().add(new V3(-r*1.1,0,0)),m.clone().add(new V3(r*1.1,0,0)),r*0.95,MAT.gun,12);}
 }
 function quad(K,w,h,mat,pos,rot){if(skip(K,true))return;K.at(pos,rot,()=>K.add(mat,[new V3(-w/2,-h/2,0),new V3(w/2,-h/2,0),new V3(w/2,h/2,0),new V3(-w/2,h/2,0)],[0,1,2,3].map(()=>new V3(0,0,1)),[[0,0],[1,0],[1,1],[0,1]],[0,0,0,0],[0,1,2,0,2,3]));}
+function label(K,s,u0,v0,u1,v1,off,mat){            // flat artwork that follows a curved surface
+  if(skip(K,true))return;const p=[],n=[],u=[],w=[],ix=[],nu=8,nv=4;
+  for(let i=0;i<=nv;i++)for(let j=0;j<=nu;j++){const f=s.fr(lerp(u0,u1,j/nu),lerp(v0,v1,i/nv));p.push(f.p.clone().addScaledVector(f.n,off));n.push(f.n.clone());u.push([j/nu,i/nv]);w.push(0);}
+  for(let i=0;i<nv;i++)for(let j=0;j<nu;j++){const a=i*(nu+1)+j,b=a+1,d=a+nu+1,e=d+1;ix.push(a,b,e,a,e,d);}
+  K.add(mat,p,n,u,w,ix);
+}
 function loft(K,s,v0,v1,nu,nv,mat){                  // closed body volume from a symmetric surface
   K.piece++;
   const p=[],n=[],u=[],w=[],ix=[];
